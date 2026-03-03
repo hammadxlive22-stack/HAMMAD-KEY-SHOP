@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HAMMAD CORE | SECURE HUB</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --neon: #ff003c; --dark: #0a0a0b; --cyan: #00f2ff; --card-bg: #111114; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body, html {
+            height: 100%; width: 100%;
+            background-color: var(--dark);
+            color: #fff; font-family: 'Rajdhani', sans-serif;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+        }
+
+        /* 📱 Professional Card Layout */
+        .terminal-card {
+            width: 92%; max-width: 450px;
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 0, 60, 0.2);
+            border-radius: 35px; /* Rounded look */
+            padding: 50px 30px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            position: relative;
+        }
+
+        /* ▶️ Floating Play Button */
+        .music-ctrl {
+            position: absolute; top: 25px; right: 25px;
+            width: 45px; height: 45px;
+            background: var(--neon);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 0 15px var(--neon);
+            z-index: 100; transition: 0.3s;
+        }
+        .music-ctrl:hover { transform: scale(1.1); }
+        .music-ctrl span { color: #000; font-size: 20px; font-weight: bold; }
+
+        /* 🛡️ Hexagon Logo */
+        .logo-hexagon {
+            width: 90px; height: 100px;
+            background: var(--neon);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            margin: 0 auto 25px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 30px var(--neon);
+        }
+        .logo-hexagon span { font-family: 'Orbitron', sans-serif; font-size: 2.5rem; color: #000; font-weight: bold; }
+
+        .brand-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem; color: var(--neon);
+            letter-spacing: 6px; margin-bottom: 5px;
+            text-shadow: 0 0 15px var(--neon);
+        }
+
+        .brand-tag {
+            font-size: 13px; color: var(--cyan);
+            letter-spacing: 5px; text-transform: uppercase;
+            margin-bottom: 40px; opacity: 0.8;
+        }
+
+        /* Info Section */
+        .info-panel {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px; padding: 25px;
+            margin-bottom: 40px; text-align: left;
+            border-left: 5px solid var(--neon);
+        }
+        .info-panel p { font-size: 15px; color: #aaa; margin-bottom: 8px; }
+        .info-panel p span { color: var(--neon); font-weight: bold; }
+
+        #keyBox {
+            background: #000; border: 2px dashed var(--cyan);
+            border-radius: 15px; color: var(--cyan);
+            padding: 30px; margin-bottom: 30px;
+            display: none; word-break: break-all;
+            font-family: 'Orbitron', sans-serif; font-size: 1.4rem;
+        }
+
+        /* Massive Action Button */
+        .main-btn {
+            width: 100%;
+            background: var(--neon);
+            color: #fff; border: none;
+            padding: 22px; border-radius: 20px;
+            font-family: 'Orbitron', sans-serif; font-size: 15px;
+            font-weight: bold; cursor: pointer;
+            letter-spacing: 3px; text-transform: uppercase;
+            box-shadow: 0 10px 25px rgba(255, 0, 60, 0.4);
+            transition: 0.3s;
+        }
+        .main-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 35px var(--neon); }
+
+        .copy-btn { background: var(--cyan); color: #000; display: none; margin-top: 15px; box-shadow: 0 10px 25px rgba(0, 242, 255, 0.4); }
+
+        .loader-wrap { width: 100%; height: 8px; background: #222; border-radius: 10px; margin-bottom: 30px; display: none; }
+        .loader-bar { width: 0%; height: 100%; background: var(--neon); border-radius: 10px; }
+        
+        .footer-credit { margin-top: 35px; font-size: 11px; color: #444; letter-spacing: 3px; text-transform: uppercase; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <audio id="bgMusic" loop>
+        <source src="http://googleusercontent.com/file_content/0" type="audio/mpeg">
+    </audio>
+
+    <div class="terminal-card">
+        <div class="music-ctrl" onclick="toggleMusic()">
+            <span id="musicIcon">▶️</span>
+        </div>
+
+        <div class="logo-hexagon"><span>H</span></div>
+        
+        <h1 class="brand-name">HAMMAD</h1>
+        <div class="brand-tag">ULTRA SECURE TERMINAL</div>
+
+        <div class="info-panel">
+            <p>SYSTEM STATUS: <span id="statusLabel">AWAITING_AUTH</span></p>
+            <p>ENCRYPTION: <span>AES_256_V10.9</span></p>
+        </div>
+
+        <div class="loader-wrap" id="loaderUI">
+            <div class="loader-bar" id="barUI"></div>
+        </div>
+
+        <div id="keyBox"></div>
+
+        <button class="main-btn" id="mainBtn" onclick="initiate()">1. GENERATE INSTANT KEY</button>
+        <button class="main-btn copy-btn" id="copyBtn" onclick="copyK()">2. COPY TO CLIPBOARD</button>
+
+        <div class="footer-credit">SYSTEM BY HAMMAD CORE</div>
+    </div>
+
+<script>
+    // 🛡️ Logic Bilkul Wahi Hai (Bypass Protected)
+    const urlParams = new URLSearchParams(window.location.search);
+    const auth = urlParams.get('auth');
+    let isBypassed = false;
+    const music = document.getElementById('bgMusic');
+
+    // Music Control
+    function toggleMusic() {
+        if (music.paused) {
+            music.play();
+            document.getElementById('musicIcon').innerText = "⏸️";
+        } else {
+            music.pause();
+            document.getElementById('musicIcon').innerText = "▶️";
+        }
+    }
+
+    async function kickUser() {
+        try {
+            const r = await fetch('shortlink_db.txt');
+            const l = await r.text();
+            window.location.href = l.trim();
+        } catch(e) { alert("Core Error!"); }
+    }
+
+    if (!auth && !sessionStorage.getItem('active_token')) {
+        isBypassed = true;
+        document.getElementById('statusLabel').innerText = "BYPASS_DETECTED";
+        document.getElementById('statusLabel').style.color = "red";
+        alert("BYPASS DETECTED! ACCESS DENIED.");
+    } else if (auth) {
+        sessionStorage.setItem('active_token', auth);
+        window.history.replaceState({}, '', 'getkey.html');
+    }
+
+    function initiate() {
+        // Play music on first interaction
+        if (music.paused) toggleMusic();
+
+        if (isBypassed) { kickUser(); return; } 
+
+        const btn = document.getElementById('mainBtn');
+        const loader = document.getElementById('loaderUI');
+        const bar = document.getElementById('barUI');
+        
+        btn.style.display = 'none';
+        loader.style.display = 'block';
+        document.getElementById('statusLabel').innerText = "PROCESSING...";
+
+        let w = 0;
+        let t = setInterval(async function() {
+            if (w >= 100) {
+                clearInterval(t);
+                fetchKey();
+            } else {
+                w += 2;
+                bar.style.width = w + '%';
+            }
+        }, 20);
+    }
+
+    async function fetchKey() {
+        const token = sessionStorage.getItem('active_token');
+        try {
+            const res = await fetch(`api.php?auth=${token}`);
+            const data = await res.json();
+
+            if (data.status === "success") {
+                document.getElementById('loaderUI').style.display = 'none';
+                document.getElementById('statusLabel').innerText = "ACCESS_GRANTED";
+                document.getElementById('statusLabel').style.color = "#00f2ff";
+                document.getElementById('keyBox').innerText = data.key;
+                document.getElementById('keyBox').style.display = "block";
+                document.getElementById('copyBtn').style.display = "block";
+            } else {
+                alert(data.msg);
+                kickUser();
+            }
+        } catch (e) { alert("Server Busy!"); location.reload(); }
+    }
+
+    function copyK() {
+        navigator.clipboard.writeText(document.getElementById('keyBox').innerText);
+        alert("Key Copied!");
+    }
+</script>
+</body>
+</html>

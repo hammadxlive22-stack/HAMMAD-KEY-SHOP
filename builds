@@ -1,0 +1,86 @@
+
+<?php
+error_reporting(0);
+header("Access-Control-Allow-Origin: *");
+header("Content-Type: application/json");
+
+$username = "Keygen"; 
+$pass = "keygen@hammad";
+$base_url = "https://hammad.myvippanel.shop";
+$cookie_file = dirname(__FILE__) . '/session_data.txt';
+
+function curl_master($url, $post = null) {
+    global $cookie_file;
+    $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true); // Redirect follow karne ke liye
+    curl_setopt($ch, CURLOPT_MAXREDIRS, 5);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    curl_setopt($ch, CURLOPT_COOKIEJAR, $cookie_file);
+    curl_setopt($ch, CURLOPT_COOKIEFILE, $cookie_file);
+    curl_setopt($ch, CURLOPT_USERAGENT, "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+    if ($post) {
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($post));
+    }
+    $res = curl_exec($ch);
+    curl_close($ch);
+    return $res;
+}
+
+// 1. Login
+$login_html = curl_master("$base_url/login");
+preg_match('/name="csrf_test_name" value="([^"]+)"/', $login_html, $m);
+curl_master("$base_url/login", ['csrf_test_name' => $m[1] ?? '', 'username' => $username, 'password' => $pass, 'login' => 'submit']);
+
+// 2. Fresh Token for Generation
+$gen_page = curl_master("$base_url/keys/generate");
+preg_match('/name="csrf_test_name" value="([^"]+)"/', $gen_page, $m2);
+
+// 3. Generate Action
+$gen_res = curl_master("$base_url/keys/generate", [
+    'csrf_test_name' => $m2[1] ?? '',
+    'game' => 'FREEFIRE', 
+    'max_devices' => '1',
+    'duration' => '2',        
+    'loopcount' => '5',        
+    'custominput' => 'none',     
+    'generate_license' => 'Generate License'
+]);
+
+// 4. MULTI-STAGE EXTRACTION
+$final_key = "";
+
+// Stage 1: Success Alert (from generate.php flashdata)
+if (preg_match('/id="mytext">([^<]+)<\/textarea>/i', $gen_res, $matches)) {
+    $final_key = trim($matches[1]);
+}
+
+// Stage 2: Edit Page Bypass (Agar Redirect ne data uda diya ho)
+if (empty($final_key)) {
+    $manage_html = curl_master("$base_url/keys/manage");
+    // Sabse pehli key ki ID dhundna (e.g. keys/381217)
+    if (preg_match('/keys\/([0-9]+)/', $manage_html, $id_match)) {
+        $edit_html = curl_master("$base_url/keys/" . $id_match[1]);
+        // Edit page ke input se raw key nikalna
+        if (preg_match('/value="(KEYGEN-2-[A-Z0-9]{5})"/i', $edit_html, $key_match)) {
+            $final_key = $key_match[1];
+        }
+    }
+}
+
+// 5. RESPONSE
+if (!empty($final_key)) {
+    echo json_encode([
+        "status" => "success",
+        "key" => strtoupper($final_key),
+        "msg" => "Key Extracted Successfully"
+    ]);
+} else {
+    echo json_encode([
+        "status" => "error",
+        "msg" => "Key generated but panel hid it perfectly.",
+        "debug" => "Check if Keys.php is using custom encryption for display."
+    ]);
+}
+?>
